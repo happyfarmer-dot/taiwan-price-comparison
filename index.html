@@ -106,10 +106,15 @@
           class="px-3 py-1.5 text-xs font-medium rounded-full bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition cursor-pointer hidden sm:inline-flex">
           促銷計算機
         </button>
+        <button id="btn-open-report" type="button"
+          class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer inline-flex items-center gap-1">
+          <span>📢</span>
+          <span class="sm:hidden">回報價</span>
+          <span class="hidden sm:inline">回報門市價</span>
+        </button>
         <button id="btn-add-product" type="button"
-          class="px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-          <span class="sm:hidden">+ 新增</span>
-          <span class="hidden sm:inline">+ 新增比價</span>
+          class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-full bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition cursor-pointer hidden md:inline-flex">
+          + 新增比價
         </button>
       </div>
     </div>
@@ -284,6 +289,28 @@
           <div id="online-stores" class="flex flex-wrap gap-1.5"></div>
         </div>
 
+        <!-- Cloudflare Worker API Connection (Multi-Platform + Shared KV Reports) -->
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold">☁️ 雲端即時查價 API（Cloudflare Workers + 共享門市回報）</span>
+            <span id="worker-status-badge" class="text-[11px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="worker-api-input" type="url" placeholder="貼上部署好的 Worker 網址（例：https://taiwan-price-api.xxx.workers.dev）"
+              class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-save-worker" type="button"
+                class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
+                儲存連線
+              </button>
+              <a href="https://github.com/happyfarmer-dot/taiwan-price-comparison/tree/main/worker" target="_blank" rel="noopener noreferrer"
+                class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--link)] transition">
+                部署教學 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
         <!-- Near-Expiry Radar -->
         <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -307,19 +334,42 @@
           <div id="fresh-radar-badges" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
+
+      <!-- Self-Service Noise Filter Strip: Price Range + Exclude Keywords -->
+      <div class="pt-3 border-t border-[var(--card-border)] flex flex-col md:flex-row md:items-center gap-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium">💰 價格區間</span>
+          <input id="filter-min-price" type="number" min="0" placeholder="最低"
+            class="w-20 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] tabular-nums focus:outline-none focus:border-[var(--primary)]" />
+          <span class="text-[var(--muted-foreground)]">～</span>
+          <input id="filter-max-price" type="number" min="0" placeholder="最高"
+            class="w-20 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] tabular-nums focus:outline-none focus:border-[var(--primary)]" />
+          <input id="filter-max-slider" type="range" min="0" max="5000" step="10" value="5000"
+            class="w-24 sm:w-28 accent-[var(--primary)] cursor-pointer" title="拖曳快速設定價格上限" />
+        </div>
+        <div class="flex-1 flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium shrink-0">🚫 排除關鍵字</span>
+          <input id="filter-exclude-keywords" type="text" placeholder="例：保護殼, 試用包, 配件（逗號或空白分隔）"
+            class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          <button id="btn-reset-noise-filters" type="button"
+            class="hidden px-2 py-1 rounded-lg bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">
+            清除
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- Live Universal Search Hub (Shown whenever user searches ANY keyword) -->
-    <section id="live-search-hub" class="hidden bg-[var(--card)] border border-[var(--primary)]/40 rounded-2xl p-4 space-y-3 shadow-sm">
+    <section id="live-search-hub" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold">全網即時查價</span>
           <h2 id="live-search-title" class="text-sm font-bold"></h2>
           <span id="live-search-status" class="text-xs text-[var(--muted-foreground)]"></span>
         </div>
-        <button id="btn-add-searched-product" type="button"
-          class="px-3 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
-          + 記錄此商品門市價格
+        <button id="btn-report-searched-product" type="button"
+          class="px-3 py-1 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          📢 5秒回報此商品門市價
         </button>
       </div>
 
@@ -539,6 +589,76 @@
       </div>
       <div id="basket-content" class="space-y-4 text-xs"></div>
     </div>
+  </div>
+
+  <!-- Modal: 5-Second Shared Physical Store Price Report -->
+  <div id="modal-report" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-report-price" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+        <div>
+          <h2 class="text-base font-bold">📢 5 秒回報實體門市即時價</h2>
+          <p id="report-storage-hint" class="text-[11px] text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="modal-report" class="w-7 h-7 rounded-full hover:bg-[var(--secondary)] text-[var(--muted-foreground)] cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <label class="block">
+          <span class="text-[var(--muted-foreground)] font-medium">商品名稱 *</span>
+          <input id="report-product" type="text" required placeholder="例：瑞穗全脂鮮乳 1858ml"
+            class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="text-[var(--muted-foreground)] font-medium">實體通路 *</span>
+            <select id="report-store" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <option value="pxmart">全聯福利中心</option>
+              <option value="carrefour">家樂福</option>
+              <option value="rtmart">大潤發 RT-Mart</option>
+              <option value="amart">愛買 a.mart</option>
+              <option value="costco">好市多 Costco</option>
+              <option value="simplemart">美廉社</option>
+              <option value="711">7-ELEVEN</option>
+              <option value="familymart">全家便利商店</option>
+              <option value="hilife">萊爾富 Hi-Life</option>
+              <option value="okmart">OK超商</option>
+              <option value="poya">寶雅 POYA</option>
+              <option value="watsons">屈臣氏 Watsons</option>
+              <option value="cosmed">康是美 COSMED</option>
+              <option value="showba">小北百貨</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-[var(--muted-foreground)] font-medium">實際分店名稱 *</span>
+            <input id="report-branch" type="text" required placeholder="例：松隆店、信義門市"
+              class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block">
+            <span class="text-[var(--muted-foreground)] font-medium">門市售價 (NT$) *</span>
+            <input id="report-price" type="number" min="1" required placeholder="例：165"
+              class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] tabular-nums focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="block">
+            <span class="text-[var(--muted-foreground)] font-medium">規格／促銷備註</span>
+            <input id="report-promo" type="text" placeholder="例：週末特價、買1送1"
+              class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+        </div>
+      </div>
+
+      <div id="report-feedback" class="hidden text-xs px-3 py-2 rounded-xl bg-[var(--secondary)]"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button type="button" data-close-modal="modal-report" class="px-4 py-2 text-xs rounded-xl border border-[var(--border)] cursor-pointer">取消</button>
+        <button id="btn-submit-report" type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          送出並立即顯示
+        </button>
+      </div>
+    </form>
   </div>
 
   <script>
@@ -864,15 +984,31 @@
     // 3. State, Historical Price Signal (#5) & Fresh Discount Rules
     // =========================================================================
     const STORAGE_KEY = 'tw_price_compare_custom_v1';
+    const WORKER_API_KEY = 'tw_price_worker_api_v1';
+    const REPORTS_STORAGE_KEY = 'tw_price_community_reports_v1';
+
     let customProducts = [];
+    let workerApiBase = '';
+    let localCommunityReports = [];
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) customProducts = JSON.parse(saved);
+      workerApiBase = (localStorage.getItem(WORKER_API_KEY) || '').trim().replace(/\/+$/, '');
+      const savedReports = localStorage.getItem(REPORTS_STORAGE_KEY);
+      if (savedReports) localCommunityReports = JSON.parse(savedReports);
     } catch (e) {}
 
     const state = {
       selectedProductId: 'p1',
       search: '',
+      liveSearchKeyword: '',
+      liveSearchStatus: 'idle',
+      liveOnlineOffers: [],
+      livePhysicalOffers: [],
+      cloudReports: [],
+      minPrice: null,
+      maxPrice: null,
+      excludeKeywords: '',
       sort: 'price_asc',
       viewMode: 'split',
       promoOnly: false,
@@ -888,6 +1024,46 @@
       basketProducts: new Set(['p1', 'p2', 'p4']),
       lastUpdated: new Date()
     };
+
+    function formatRelativeTime(isoStr) {
+      if (!isoStr) return '近期';
+      const ts = new Date(isoStr).getTime();
+      if (Number.isNaN(ts)) return '近期';
+      const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (diffMin < 1) return '剛剛';
+      if (diffMin < 60) return `${diffMin} 分鐘前`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} 小時前`;
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateWorkerStatusUI() {
+      const badge = document.getElementById('worker-status-badge');
+      const input = document.getElementById('worker-api-input');
+      const hint = document.getElementById('report-storage-hint');
+      if (input && input.value !== workerApiBase) input.value = workerApiBase;
+      if (workerApiBase) {
+        if (badge) badge.textContent = '✅ 已連線雲端 Worker（多平台查價＋共享門市回報）';
+        if (hint) hint.textContent = '☁️ 送出後將直接寫入 Cloudflare 共享資料庫，所有人都能看到此分店最新報價';
+      } else {
+        if (badge) badge.textContent = 'ℹ️ 尚未設定（目前為 PChome 單平台＋本機回報模式）';
+        if (hint) hint.textContent = '📱 目前暫存於本機瀏覽器；於「⚙️ 進階篩選」設定 Cloudflare Worker 後即可雲端共享';
+      }
+    }
+
+    async function loadCloudReports() {
+      if (!workerApiBase) return;
+      try {
+        const res = await fetch(`${workerApiBase}/api/reports`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && Array.isArray(json.reports)) {
+          state.cloudReports = json.reports;
+          renderFlatOfferLists();
+        }
+      } catch (e) {}
+    }
 
     function getHistoricalSignal(offer) {
       const histLow = offer.histLow || Math.round(offer.price * 0.94);
@@ -1159,8 +1335,72 @@
       state.liveSearchKeyword = kw;
       state.liveSearchStatus = 'loading';
       state.liveOnlineOffers = [];
+      state.livePhysicalOffers = [];
       renderLiveSearchHub();
 
+      // Mode A: Cloudflare Worker multi-platform API (1-2s concurrent search + KV reports)
+      if (workerApiBase) {
+        try {
+          const timer = setTimeout(() => activeFetchController && activeFetchController.abort(), 6500);
+          const res = await fetch(`${workerApiBase}/api/search?q=${encodeURIComponent(kw)}`, { signal: activeFetchController.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (state.liveSearchKeyword !== kw) return;
+            const allOffers = Array.isArray(data.offers) ? data.offers : [];
+            const prices = allOffers.map(o => Number(o.price)).filter(n => n > 0);
+            const avgPrice = prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : 0;
+            const minPrice = prices.length ? Math.min(...prices) : 0;
+
+            allOffers.forEach((o, i) => {
+              const spec = parseSpecFromTitle(o.itemTitle);
+              const mapped = {
+                isLiveResult: true,
+                liveIndex: i,
+                storeId: o.storeId || 'pchome',
+                itemTitle: o.itemTitle,
+                price: Math.round(Number(o.price)),
+                originalPrice: o.originalPrice ? Math.round(Number(o.originalPrice)) : undefined,
+                histLow: minPrice || o.price,
+                histAvg: avgPrice || o.price,
+                qty: spec.qty,
+                specText: spec.specText,
+                promo: o.promo || '⚡ 多平台即時價',
+                shipping: o.shipping || '即時查價',
+                url: o.url || '',
+                product: {
+                  id: `live_${o.storeId}_${i}`,
+                  brand: getStore(o.storeId).name,
+                  name: o.itemTitle,
+                  searchKey: kw,
+                  category: '即時搜尋',
+                  baseUnit: spec.baseUnit,
+                  displayPer: spec.displayPer
+                }
+              };
+              if (o.channelType === 'physical' || getStore(o.storeId).type === 'physical') {
+                state.livePhysicalOffers.push(mapped);
+              } else {
+                state.liveOnlineOffers.push(mapped);
+              }
+            });
+
+            if (Array.isArray(data.reports) && data.reports.length) {
+              const existingIds = new Set(state.cloudReports.map(r => r.id));
+              data.reports.forEach(r => { if (!existingIds.has(r.id)) state.cloudReports.unshift(r); });
+            }
+
+            const total = state.liveOnlineOffers.length + state.livePhysicalOffers.length;
+            state.liveSearchStatus = total > 0 ? 'done' : 'fallback';
+            renderFlatOfferLists();
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError' && state.liveSearchKeyword !== kw) return;
+        }
+      }
+
+      // Mode B: Default PChome 24h CORS-relay fallback when Worker is not configured
       const targetUrl = `https://ecshweb.pchome.com.tw/search/v3.3/all/results?q=${encodeURIComponent(kw)}&page=1&sort=prc/ac`;
       const relays = [
         `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
@@ -1244,12 +1484,15 @@
       document.getElementById('live-search-title').textContent = `「${kw}」各通路即時價錢`;
 
       const statusEl = document.getElementById('live-search-status');
+      const totalLive = state.liveOnlineOffers.length + state.livePhysicalOffers.length;
       if (state.liveSearchStatus === 'loading') {
-        statusEl.textContent = '⏳ 正在即時抓取 PChome 24h 最新價格...';
+        statusEl.textContent = workerApiBase
+          ? '⏳ 正在透過 Cloudflare Worker 同步查詢多平台即時價格...'
+          : '⏳ 正在即時抓取 PChome 24h 最新價格...';
       } else if (state.liveSearchStatus === 'done' && state.liveSearchKeyword === kw) {
-        statusEl.textContent = `✅ 已即時抓到 ${state.liveOnlineOffers.length} 筆 PChome 24h 報價（依價錢排入下方）`;
+        statusEl.textContent = `✅ 已即時抓到 ${totalLive} 筆最新報價（已依價錢排入下方，可用價格區間／排除關鍵字篩選）`;
       } else if (state.liveSearchStatus === 'fallback' && state.liveSearchKeyword === kw) {
-        statusEl.textContent = 'ℹ️ 可直接點擊下方任一平台查看即時價錢，或於上方點「⚡ 查即時價錢」重試';
+        statusEl.textContent = 'ℹ️ 可直接點擊下方任一平台查看即時價錢，或按「⚡ 查即時價錢」重試';
       } else {
         statusEl.textContent = '按 Enter 或點「⚡ 查即時價錢」抓取線上即時報價';
       }
@@ -1386,9 +1629,35 @@
     // =========================================================================
     // 5. Flatten All Matching Items & Sort Directly by Price Order
     // =========================================================================
+    function getAllCommunityReports() {
+      const seen = new Set();
+      const merged = [];
+      for (const r of [...state.cloudReports, ...localCommunityReports]) {
+        if (!r || !r.id || seen.has(r.id)) continue;
+        seen.add(r.id);
+        merged.push(r);
+      }
+      return merged;
+    }
+
     function getFlatSortedOffers() {
       const q = state.search.trim().toLowerCase();
       const maxKm = state.maxDistanceKm === 'all' ? Infinity : parseFloat(state.maxDistanceKm);
+      const excludeTokens = state.excludeKeywords
+        .split(/[,，\s]+/)
+        .map(t => t.trim().toLowerCase())
+        .filter(Boolean);
+
+      const passesNoiseFilters = (title, price) => {
+        if (state.minPrice !== null && price < state.minPrice) return false;
+        if (state.maxPrice !== null && price > state.maxPrice) return false;
+        if (excludeTokens.length > 0) {
+          const lower = (title || '').toLowerCase();
+          if (excludeTokens.some(tok => lower.includes(tok))) return false;
+        }
+        return true;
+      };
+
       const physicalOffers = [];
       const onlineOffers = [];
 
@@ -1422,6 +1691,8 @@
 
           const travelCost = store.type === 'physical' ? calcRoundTripCost(distKm) : 0;
           const sortPrice = (store.type === 'physical' && state.includeTravelCost) ? (effPrice + travelCost) : effPrice;
+          if (!passesNoiseFilters(`${product.brand || ''} ${o.itemTitle || product.name} ${o.specText || ''}`, sortPrice)) continue;
+
           const baseUnitPrice = calcUnitPrice(effPrice, o.qty, product.displayPer);
           const sortUnitPrice = calcUnitPrice(sortPrice, o.qty, product.displayPer);
 
@@ -1450,26 +1721,87 @@
         }
       }
 
-      // Include live-fetched PChome 24h results when searching any custom keyword
-      if (state.selectedProductId === 'all' && q && state.liveSearchKeyword.toLowerCase() === q && state.liveOnlineOffers.length > 0) {
-        for (const lo of state.liveOnlineOffers) {
+      // Include community-reported physical store prices (Cloudflare KV + local)
+      const activeProdObj = state.selectedProductId !== 'all' ? getAllProducts().find(p => p.id === state.selectedProductId) : null;
+      const reportMatchKey = q || (activeProdObj ? activeProdObj.name.toLowerCase() : '');
+      for (const rep of getAllCommunityReports()) {
+        if (!state.selectedStores.has(rep.storeId)) continue;
+        const hay = `${rep.productName || ''} ${rep.branchName || ''} ${getStore(rep.storeId).name}`.toLowerCase();
+        if (reportMatchKey && !hay.includes(reportMatchKey)) continue;
+
+        const store = getStore(rep.storeId);
+        const distKm = getStoreDistance(rep.storeId);
+        if (store.type === 'physical' && distKm > maxKm) continue;
+        const travelCost = store.type === 'physical' ? calcRoundTripCost(distKm) : 0;
+        const sortPrice = (store.type === 'physical' && state.includeTravelCost) ? (rep.price + travelCost) : rep.price;
+        if (!passesNoiseFilters(`${rep.productName} ${rep.branchName || ''} ${rep.promo || ''}`, sortPrice)) continue;
+
+        const spec = parseSpecFromTitle(rep.productName);
+        const qty = rep.qty || spec.qty;
+        const sortUnitPrice = calcUnitPrice(sortPrice, qty, spec.displayPer);
+        const histSignal = getHistoricalSignal({ price: rep.price, histLow: rep.price, histAvg: Math.round(rep.price * 1.05) });
+
+        physicalOffers.push({
+          isCommunityReport: true,
+          reportedAt: rep.reportedAt,
+          offerKey: `rep__${rep.id}`,
+          storeId: rep.storeId,
+          itemTitle: rep.productName,
+          price: rep.price,
+          sortPrice,
+          qty,
+          specText: rep.specText || spec.specText,
+          promo: `📢 ${rep.promo || '門市回報'} · ${formatRelativeTime(rep.reportedAt)}`,
+          shipping: '門市自取',
+          store,
+          distKm,
+          travelCost,
+          branchName: rep.branchName || getBranchName(store, state.locationKey),
+          customMapQuery: `${store.name} ${rep.branchName || ''}`.trim(),
+          unitPrice: calcUnitPrice(rep.price, qty, spec.displayPer),
+          sortUnitPrice,
+          histSignal,
+          product: {
+            id: `rep_${rep.id}`,
+            brand: '門市回報',
+            name: rep.productName,
+            searchKey: rep.productName,
+            category: '門市回報',
+            baseUnit: rep.baseUnit || spec.baseUnit,
+            displayPer: spec.displayPer
+          }
+        });
+      }
+
+      // Include live-fetched multi-platform results when searching any custom keyword
+      if (state.selectedProductId === 'all' && q && state.liveSearchKeyword.toLowerCase() === q) {
+        for (const lo of [...state.liveOnlineOffers, ...state.livePhysicalOffers]) {
           if (!state.selectedStores.has(lo.storeId)) continue;
           const store = getStore(lo.storeId);
-          const sortUnitPrice = calcUnitPrice(lo.price, lo.qty, lo.product.displayPer);
+          const distKm = store.type === 'physical' ? getStoreDistance(lo.storeId) : null;
+          if (store.type === 'physical' && distKm > maxKm) continue;
+          const travelCost = store.type === 'physical' ? calcRoundTripCost(distKm) : 0;
+          const sortPrice = (store.type === 'physical' && state.includeTravelCost) ? (lo.price + travelCost) : lo.price;
+          if (!passesNoiseFilters(`${lo.itemTitle} ${lo.specText || ''}`, sortPrice)) continue;
+
+          const sortUnitPrice = calcUnitPrice(sortPrice, lo.qty, lo.product.displayPer);
           const histSignal = getHistoricalSignal(lo);
           if (state.goodBuyOnly && histSignal.level !== 'good') continue;
-          onlineOffers.push({
+
+          const row = {
             ...lo,
             offerKey: `live__${lo.product.id}`,
             store,
-            distKm: null,
-            travelCost: 0,
-            branchName: '',
-            sortPrice: lo.price,
-            unitPrice: sortUnitPrice,
+            distKm,
+            travelCost,
+            branchName: store.type === 'physical' ? getBranchName(store, state.locationKey) : '',
+            sortPrice,
+            unitPrice: calcUnitPrice(lo.price, lo.qty, lo.product.displayPer),
             sortUnitPrice,
             histSignal
-          });
+          };
+          if (store.type === 'physical') physicalOffers.push(row);
+          else onlineOffers.push(row);
         }
       }
 
@@ -1496,6 +1828,9 @@
       const isCheapestTotal = item.sortPrice === minPriceInZone;
       const isCheapestUnit = Math.abs(item.sortUnitPrice - minUnitInZone) < 0.001;
       const links = getOfferSourceLinks(item.storeId, product, item);
+      const exactMapUrl = item.customMapQuery
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.customMapQuery)}`
+        : links.mapUrl;
       const fullItemTitle = item.itemTitle || product.name;
       const inBasket = state.basketProducts.has(product.id);
       const showTravelAdded = store.type === 'physical' && state.includeTravelCost;
@@ -1512,7 +1847,7 @@
             <div class="space-y-1 min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-bold text-[13px] sm:text-sm ${idx === 0 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">
-                  ${item.isLiveResult ? fullItemTitle : `【${product.brand || '品牌'}】${fullItemTitle}`}
+                  ${(item.isLiveResult || item.isCommunityReport) ? fullItemTitle : `【${product.brand || '品牌'}】${fullItemTitle}`}
                 </span>
                 <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] text-[11px] font-medium">
                   ${item.specText}
@@ -1527,23 +1862,25 @@
               </div>
 
               <div class="text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <strong class="text-[var(--foreground)] font-semibold">${store.name}</strong>
+                <strong class="text-[var(--foreground)] font-semibold">${store.name}${item.isCommunityReport && item.branchName ? ` · ${item.branchName}` : ''}</strong>
                 <span>·</span>
                 <span>
                   ${item.distKm !== null
-                    ? `${formatDistance(item.distKm)}（${item.branchName}）${showTravelAdded ? ` · 路程+$${item.travelCost}` : ''}`
+                    ? `${formatDistance(item.distKm)}${!item.isCommunityReport ? `（${item.branchName}）` : ''}${showTravelAdded ? ` · 路程+$${item.travelCost}` : ''}`
                     : `${item.shipping || '網購配送'}`
                   }
                 </span>
                 <span>·</span>
-                <a href="${links.primaryUrl}" target="_blank" rel="noopener noreferrer"
-                  class="text-[var(--link)] font-medium hover:underline">
-                  ${item.isLiveResult ? '前往商品頁' : links.primaryLabel} ↗
-                </a>
-                ${links.mapUrl ? `
-                  <a href="${links.mapUrl}" target="_blank" rel="noopener noreferrer"
-                    class="hover:text-[var(--foreground)] hover:underline">
-                    地圖 ↗
+                ${!item.isCommunityReport ? `
+                  <a href="${links.primaryUrl}" target="_blank" rel="noopener noreferrer"
+                    class="text-[var(--link)] font-medium hover:underline">
+                    ${item.isLiveResult ? '前往商品頁' : links.primaryLabel} ↗
+                  </a>
+                ` : ''}
+                ${exactMapUrl ? `
+                  <a href="${exactMapUrl}" target="_blank" rel="noopener noreferrer"
+                    class="text-[var(--link)] hover:underline font-medium">
+                    📍 導航分店 ↗
                   </a>
                 ` : ''}
               </div>
@@ -1570,14 +1907,18 @@
                   ` : ''}
                 </div>
               `}
-              ${item.qty > 1 || !item.isLiveResult ? `
+              ${item.qty > 1 || (!item.isLiveResult && !item.isCommunityReport) ? `
                 <div class="text-[11px] ${isCheapestUnit ? 'text-[var(--success)] font-semibold' : 'text-[var(--muted-foreground)]'}">
                   ${formatUnitPrice(item.sortUnitPrice, product.baseUnit, product.displayPer)}
                 </div>
               ` : ''}
             </div>
 
-            ${item.isLiveResult ? `
+            ${item.isCommunityReport ? `
+              <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)] text-[11px]">
+                ${workerApiBase ? '☁️ 共享回報' : '📱 本機回報'}
+              </span>
+            ` : (item.isLiveResult ? `
               <button type="button" data-save-live-idx="${item.liveIndex}"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
                 + 存成我的比價
@@ -1591,7 +1932,7 @@
                 }">
                 ${inBasket ? '✓ 已在比價籃' : '+ 比價籃'}
               </button>
-            `}
+            `)}
           </div>
         </div>
       `;
@@ -2090,14 +2431,152 @@
       fetchLivePChomeOffers(kw);
     });
 
-    document.getElementById('btn-add-searched-product').addEventListener('click', () => {
+    const syncNoiseFilterResetBtn = () => {
+      const hasNoise = state.minPrice !== null || state.maxPrice !== null || state.excludeKeywords.trim().length > 0;
+      document.getElementById('btn-reset-noise-filters').classList.toggle('hidden', !hasNoise);
+    };
+
+    document.getElementById('filter-min-price').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      state.minPrice = Number.isFinite(v) && v >= 0 ? v : null;
+      syncNoiseFilterResetBtn();
+      renderFlatOfferLists();
+    });
+
+    document.getElementById('filter-max-price').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      state.maxPrice = Number.isFinite(v) && v > 0 ? v : null;
+      if (state.maxPrice !== null) {
+        const slider = document.getElementById('filter-max-slider');
+        if (state.maxPrice > Number(slider.max)) slider.max = String(state.maxPrice);
+        slider.value = String(state.maxPrice);
+      }
+      syncNoiseFilterResetBtn();
+      renderFlatOfferLists();
+    });
+
+    document.getElementById('filter-max-slider').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      const maxCap = parseInt(e.target.max, 10);
+      if (v >= maxCap) {
+        state.maxPrice = null;
+        document.getElementById('filter-max-price').value = '';
+      } else {
+        state.maxPrice = v;
+        document.getElementById('filter-max-price').value = String(v);
+      }
+      syncNoiseFilterResetBtn();
+      renderFlatOfferLists();
+    });
+
+    document.getElementById('filter-exclude-keywords').addEventListener('input', (e) => {
+      state.excludeKeywords = e.target.value;
+      syncNoiseFilterResetBtn();
+      renderFlatOfferLists();
+    });
+
+    document.getElementById('btn-reset-noise-filters').addEventListener('click', () => {
+      state.minPrice = null;
+      state.maxPrice = null;
+      state.excludeKeywords = '';
+      document.getElementById('filter-min-price').value = '';
+      document.getElementById('filter-max-price').value = '';
+      const slider = document.getElementById('filter-max-slider');
+      slider.value = slider.max;
+      document.getElementById('filter-exclude-keywords').value = '';
+      syncNoiseFilterResetBtn();
+      renderFlatOfferLists();
+    });
+
+    document.getElementById('btn-save-worker').addEventListener('click', () => {
+      const val = document.getElementById('worker-api-input').value.trim().replace(/\/+$/, '');
+      workerApiBase = val;
+      try { localStorage.setItem(WORKER_API_KEY, workerApiBase); } catch (e) {}
+      updateWorkerStatusUI();
+      if (workerApiBase) loadCloudReports();
+      if (state.search.trim()) fetchLivePChomeOffers(state.search.trim());
+    });
+
+    const openReportModal = () => {
       const kw = document.getElementById('search-input').value.trim();
-      const container = document.getElementById('custom-offers-container');
-      container.innerHTML = '';
-      addCustomOfferRow('pxmart');
-      addCustomOfferRow('momo');
-      if (kw) document.getElementById('add-name').value = kw;
-      document.getElementById('modal-add').classList.remove('hidden');
+      document.getElementById('report-product').value = kw;
+      document.getElementById('report-feedback').classList.add('hidden');
+      updateWorkerStatusUI();
+      document.getElementById('modal-report').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-open-report').addEventListener('click', openReportModal);
+    document.getElementById('btn-report-searched-product').addEventListener('click', openReportModal);
+
+    document.getElementById('form-report-price').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const productName = document.getElementById('report-product').value.trim();
+      const storeId = document.getElementById('report-store').value;
+      const branchName = document.getElementById('report-branch').value.trim();
+      const price = Math.round(Number(document.getElementById('report-price').value));
+      const promo = document.getElementById('report-promo').value.trim() || '門市回報價';
+      const area = LOCATIONS[state.locationKey]?.name || '';
+      if (!productName || !branchName || !price || price <= 0) return;
+
+      const btn = document.getElementById('btn-submit-report');
+      const feedback = document.getElementById('report-feedback');
+      btn.disabled = true;
+      btn.textContent = '送出中...';
+
+      const spec = parseSpecFromTitle(productName);
+      const reportPayload = {
+        id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        productName,
+        storeId,
+        branchName,
+        area,
+        price,
+        qty: spec.qty,
+        baseUnit: spec.baseUnit,
+        specText: spec.specText,
+        promo,
+        reportedAt: new Date().toISOString()
+      };
+
+      let savedToCloud = false;
+      if (workerApiBase) {
+        try {
+          const res = await fetch(`${workerApiBase}/api/reports`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reportPayload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.report) state.cloudReports.unshift(data.report);
+            savedToCloud = true;
+          }
+        } catch (err) {}
+      }
+
+      if (!savedToCloud) {
+        localCommunityReports.unshift(reportPayload);
+        try { localStorage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(localCommunityReports.slice(0, 100))); } catch (err) {}
+      }
+
+      feedback.textContent = savedToCloud
+        ? `✅ 已同步至 Cloudflare 共享資料庫！所有使用者現在都能看到「${getStore(storeId).name} ${branchName}」的 NT$ ${price} 報價。`
+        : `✅ 已立即加入您的實體門市比價清單！（設定 Cloudflare Worker 後即可雲端共享給大家）`;
+      feedback.classList.remove('hidden');
+
+      state.search = productName;
+      state.selectedProductId = 'all';
+      document.getElementById('search-input').value = productName;
+      document.getElementById('btn-clear-search').classList.remove('hidden');
+      renderProductQueryPills();
+      renderFlatOfferLists();
+
+      btn.disabled = false;
+      btn.textContent = '送出並立即顯示';
+      setTimeout(() => {
+        document.getElementById('form-report-price').reset();
+        document.getElementById('modal-report').classList.add('hidden');
+      }, 900);
     });
 
     const resetToAllProducts = () => {
@@ -2106,6 +2585,7 @@
       state.liveSearchKeyword = '';
       state.liveSearchStatus = 'idle';
       state.liveOnlineOffers = [];
+      state.livePhysicalOffers = [];
       document.getElementById('search-input').value = '';
       document.getElementById('btn-clear-search').classList.add('hidden');
       renderProductQueryPills();
@@ -2290,12 +2770,14 @@
       document.getElementById('search-input').value = `${initProd.brand} ${initProd.name}`;
       document.getElementById('btn-clear-search').classList.remove('hidden');
     }
+    updateWorkerStatusUI();
     updateTimestampText();
     renderFreshRadar();
     renderProductQueryPills();
     renderStoreButtons();
     renderFlatOfferLists();
     loadRemotePricesJson();
+    loadCloudReports();
   </script>
 </body>
 </html>

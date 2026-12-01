@@ -1,0 +1,9 @@
+name = "taiwan-price-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# 部署前請先執行：npx wrangler kv namespace create PRICE_REPORTS
+# 並將產生的 id 填入下方：
+[[kv_namespaces]]
+binding = "PRICE_REPORTS"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
